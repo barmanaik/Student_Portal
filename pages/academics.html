@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Academics — RGUKT Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+  <style>
+    .page-bg { background: url('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=1920&q=80') center/cover no-repeat fixed; }
+    .page-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(5,10,26,0.9),rgba(10,15,35,0.85)); }
+
+    /* Modal overlay */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+    .modal-box {
+      background: rgba(10,18,40,0.95);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 460px; width: 90%;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+    }
+    .modal-overlay.active .modal-box { transform: scale(1); }
+    .modal-box h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 20px; color: var(--primary);
+      margin-bottom: 24px; text-align: center;
+    }
+
+    .select-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .select-chip {
+      padding: 14px 10px; text-align: center;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: 12px; cursor: pointer;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 14px; font-weight: 600;
+      transition: all 0.2s; color: var(--text);
+    }
+    .select-chip:hover, .select-chip.selected {
+      background: rgba(0,212,255,0.12);
+      border-color: var(--primary); color: var(--primary);
+      box-shadow: 0 0 16px rgba(0,212,255,0.2);
+    }
+
+    .modal-btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      border: none; border-radius: 12px;
+      color: #fff; font-family: 'Exo 2', sans-serif;
+      font-size: 15px; font-weight: 700; letter-spacing: 1px;
+      cursor: pointer; transition: all 0.3s;
+    }
+    .modal-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .modal-close {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 13px; cursor: pointer; margin-top: 12px;
+      width: 100%; text-align: center; padding: 8px;
+    }
+    .modal-close:hover { color: var(--error); }
+
+    .pdf-notice {
+      background: rgba(255,179,0,0.08);
+      border: 1px solid rgba(255,179,0,0.3);
+      border-radius: 16px; padding: 32px;
+      text-align: center; max-width: 500px; margin: 20px auto;
+      animation: fadeSlide 0.5s ease;
+    }
+    @keyframes fadeSlide { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .pdf-notice .pdf-icon { font-size: 48px; margin-bottom: 16px; }
+    .pdf-notice h3 { font-family:'Orbitron',monospace; color:var(--warning); margin-bottom:8px; }
+    .pdf-notice p { color:var(--text-muted); font-size:13px; }
+  </style>
+</head>
+<body>
+<div class="page-bg"><div class="overlay"></div></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div><div class="nav-title">RGUKT</div><div class="nav-subtitle">Academics</div></div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-back-btn" onclick="history.back()">← <span>College</span></button>
+    <button class="nav-logout-btn" onclick="logout()">⏻</button>
+  </div>
+</nav>
+
+<div class="page-content" id="mainContent">
+  <div class="breadcrumb">
+    <a href="dashboard.html">🏠</a><span>›</span>
+    <a href="college.html">College</a><span>›</span>
+    <span>Academics</span>
+  </div>
+  <div class="page-hero">
+    <div class="page-hero-icon">📚</div>
+    <h1>Academics</h1>
+    <p>Access syllabus, study content, and question papers</p>
+  </div>
+  <div class="cards-grid" style="grid-template-columns:repeat(2,1fr);max-width:700px;">
+    <div class="feature-card" onclick="openSyllabus()">
+      <span class="card-icon">📖</span>
+      <div class="card-title">Syllabus</div>
+      <div class="card-desc">View curriculum and course outlines for your batch & branch</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card" onclick="openContent()">
+      <span class="card-icon">📁</span>
+      <div class="card-title">Content</div>
+      <div class="card-desc">Study materials, notes and reference resources</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card" onclick="openPapers('Mid Papers')">
+      <span class="card-icon">📝</span>
+      <div class="card-title">Mid Papers</div>
+      <div class="card-desc">Previous mid-examination question papers</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card" onclick="openPapers('Sem Papers')">
+      <span class="card-icon">📄</span>
+      <div class="card-title">Sem Papers</div>
+      <div class="card-desc">Semester end examination question papers</div>
+      <div class="card-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- SYLLABUS MODAL - Step 1: Batch -->
+<div class="modal-overlay" id="batchModal">
+  <div class="modal-box">
+    <h3>📚 Select Your Batch</h3>
+    <div class="select-grid" id="batchGrid">
+      <div class="select-chip" onclick="selectBatch('PUC')">PUC</div>
+      <div class="select-chip" onclick="selectBatch('E1')">E1</div>
+      <div class="select-chip" onclick="selectBatch('E2')">E2</div>
+      <div class="select-chip" onclick="selectBatch('E3')">E3</div>
+      <div class="select-chip" onclick="selectBatch('E4')">E4</div>
+    </div>
+    <button class="modal-close" onclick="closeModal('batchModal')">✕ Cancel</button>
+  </div>
+</div>
+
+<!-- SYLLABUS MODAL - Step 2: Branch -->
+<div class="modal-overlay" id="branchModal">
+  <div class="modal-box">
+    <h3>🏛 Select Your Branch</h3>
+    <div class="select-grid" id="branchGrid">
+      <div class="select-chip" onclick="selectBranch('CSE')">CSE</div>
+      <div class="select-chip" onclick="selectBranch('ECE')">ECE</div>
+      <div class="select-chip" onclick="selectBranch('EEE')">EEE</div>
+      <div class="select-chip" onclick="selectBranch('CIVIL')">CIVIL</div>
+      <div class="select-chip" onclick="selectBranch('MECH')">MECH</div>
+      <div class="select-chip" onclick="selectBranch('CHEM')">CHEM</div>
+      <div class="select-chip" onclick="selectBranch('MME')">MME</div>
+      <div class="select-chip" onclick="selectBranch('AI/ML')">AI/ML</div>
+    </div>
+    <button class="modal-close" onclick="closeModal('branchModal')">← Back</button>
+  </div>
+</div>
+
+<!-- PDF NOTICE (inline) -->
+<div class="pdf-notice" id="pdfNotice" style="display:none;">
+  <div class="pdf-icon">📄</div>
+  <h3 id="pdfTitle">Coming Soon</h3>
+  <p id="pdfMsg">PDF will be uploaded shortly</p>
+  <button class="modal-btn" style="margin-top:20px;max-width:200px;" onclick="hidePdf()">← Go Back</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+  requireAuth(() => {});
+  function logout() { auth.signOut().then(() => location.href = '../index.html'); }
+
+  let syllabusFlow = false;
+
+  function openSyllabus() {
+    syllabusFlow = true;
+    document.getElementById('batchModal').classList.add('active');
+  }
+  function openContent() {
+    syllabusFlow = false;
+    document.getElementById('batchModal').classList.add('active');
+  }
+  function openPapers(type) {
+    showPdf(type, 'PDF will be uploaded shortly');
+  }
+  function showPdf(title, msg) {
+    document.getElementById('mainContent').style.display = 'none';
+    const notice = document.getElementById('pdfNotice');
+    notice.style.display = 'block';
+    notice.style.maxWidth = '100%';
+    notice.style.padding = '40px 24px';
+    document.getElementById('pdfTitle').textContent = title;
+    document.getElementById('pdfMsg').textContent = msg;
+  }
+  function hidePdf() {
+    document.getElementById('mainContent').style.display = 'block';
+    document.getElementById('pdfNotice').style.display = 'none';
+  }
+  function selectBatch(batch) {
+    if (batch === 'PUC') {
+      closeModal('batchModal');
+      window.open('https://rgukt-puc-content-2025.vercel.app/', '_blank');
+    } else {
+      closeModal('batchModal');
+      document.getElementById('branchModal').classList.add('active');
+    }
+    sessionStorage.setItem('selBatch', batch);
+  }
+  function selectBranch(branch) {
+    closeModal('branchModal');
+    const batch = sessionStorage.getItem('selBatch');
+    if (syllabusFlow) {
+      showPdf(`Syllabus — ${batch} / ${branch}`, 'Content will be uploaded soon');
+    } else {
+      showPdf(`Content — ${batch} / ${branch}`, 'Content will be uploaded soon');
+    }
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+</script>
+</body>
+</html>

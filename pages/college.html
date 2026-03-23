@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>College — RGUKT Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+  <style>
+    .page-bg { background: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1920&q=80') center/cover no-repeat fixed; }
+    .page-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(5,10,26,0.88),rgba(10,15,35,0.82)); }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); max-width: 800px; }
+
+    .feature-card.academics { border-top-color: #00d4ff; }
+    .feature-card.complaints { border-top-color: #ff1744; }
+    .feature-card.domain { border-top-color: #7b2fff; }
+    .feature-card.competitive { border-top-color: #ff6b35; }
+  </style>
+</head>
+<body>
+<div class="page-bg"><div class="overlay"></div></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div><div class="nav-title">RGUKT</div><div class="nav-subtitle">College</div></div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-back-btn" onclick="history.back()">← <span>Dashboard</span></button>
+    <button class="nav-logout-btn" onclick="logout()">⏻ <span>Logout</span></button>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="breadcrumb">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <span>›</span>
+    <span>College</span>
+  </div>
+
+  <div class="page-hero">
+    <div class="page-hero-icon">🎓</div>
+    <h1>College Portal</h1>
+    <p>Access academics, raise complaints, join domain chats & explore competitive exams</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="feature-card academics" onclick="location.href='academics.html'">
+      <span class="card-icon">📚</span>
+      <div class="card-title">Academics</div>
+      <div class="card-desc">Syllabus, study content, mid & semester question papers</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card complaints" onclick="location.href='complaints.html'">
+      <span class="card-icon">📋</span>
+      <div class="card-title">Complaints</div>
+      <div class="card-desc">Submit grievances to HOD, Exam Cell, or Director</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card domain" onclick="location.href='domain-chats.html'">
+      <span class="card-icon">💬</span>
+      <div class="card-title">Domain Chats</div>
+      <div class="card-desc">Chat with peers in your domain of interest in real-time</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card competitive" onclick="location.href='competitive-exams.html'">
+      <span class="card-icon">🏆</span>
+      <div class="card-title">Competitive Exams</div>
+      <div class="card-desc">UPSC, SSC, RRB, GATE, Banking — syllabus & discussion chats</div>
+      <div class="card-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+  requireAuth(() => {});
+  function logout() { auth.signOut().then(() => window.location.href = '../index.html'); }
+</script>
+</body>
+</html>

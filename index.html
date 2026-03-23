@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RGUKT Student Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/login.css"/>
+</head>
+<body>
+
+<!-- Animated background particles -->
+<div class="bg-animation">
+  <div class="particles" id="particles"></div>
+  <div class="bg-overlay"></div>
+  <div class="floating-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+</div>
+
+<!-- College name header -->
+<div class="college-header">
+  <div class="logo-ring">
+    <span class="logo-text">R</span>
+  </div>
+  <div class="college-info">
+    <h1 class="college-title">RGUKT</h1>
+    <p class="college-sub">Rajiv Gandhi University of Knowledge Technologies</p>
+  </div>
+</div>
+
+<!-- Main auth container -->
+<div class="auth-wrapper">
+  <div class="auth-card" id="authCard">
+
+    <!-- Toggle tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">
+        <span>Sign In</span>
+      </button>
+      <button class="tab-btn" id="registerTab" onclick="switchTab('register')">
+        <span>Register</span>
+      </button>
+      <div class="tab-indicator" id="tabIndicator"></div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="form-section" id="loginSection">
+      <div class="form-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your student account</p>
+      </div>
+
+      <div class="input-group">
+        <div class="input-icon">✉</div>
+        <input type="email" id="loginEmail" placeholder="n221138@rguktn.ac.in" class="form-input"/>
+        <label class="input-label">Student Email</label>
+      </div>
+
+      <div class="input-group">
+        <div class="input-icon">🔒</div>
+        <input type="password" id="loginPassword" placeholder="••••••••" class="form-input"/>
+        <label class="input-label">Password</label>
+        <button class="eye-btn" onclick="togglePassword('loginPassword', this)">👁</button>
+      </div>
+
+      <div class="error-msg" id="loginError"></div>
+
+      <button class="submit-btn" onclick="handleLogin()">
+        <span class="btn-text">Sign In</span>
+        <div class="btn-loader" style="display:none"></div>
+        <div class="btn-shine"></div>
+      </button>
+      <div class="divider">
+  <span>OR</span>
+</div>
+
+<button class="google-btn" onclick="loginWithGoogle()">
+  <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
+  Sign in with RGUKT Google
+</button>
+
+      <p class="form-footer">Use your official RGUKT student email</p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form-section hidden" id="registerSection">
+      <div class="form-header">
+        <h2>Create Account</h2>
+        <p>Join the RGUKT Student Portal</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <div class="input-icon">👤</div>
+          <input type="text" id="regName" placeholder="Full Name" class="form-input"/>
+          <label class="input-label">Full Name</label>
+        </div>
+
+        <div class="input-group">
+          <div class="input-icon">#</div>
+          <input type="text" id="regRollNo" placeholder="N221138" class="form-input"/>
+          <label class="input-label">Roll Number</label>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-icon">✉</div>
+        <input type="email" id="regEmail" placeholder="n221138@rguktn.ac.in" class="form-input"/>
+        <label class="input-label">Student Email</label>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <div class="input-icon">🎓</div>
+          <select class="form-input form-select" id="regBatch">
+            <option value="">Select Batch</option>
+            <option value="PUC">PUC</option>
+            <option value="E1">E1</option>
+            <option value="E2">E2</option>
+            <option value="E3">E3</option>
+            <option value="E4">E4</option>
+          </select>
+          <label class="input-label">Batch</label>
+        </div>
+
+        <div class="input-group">
+          <div class="input-icon">🏛</div>
+          <select class="form-input form-select" id="regBranch">
+            <option value="">Select Branch</option>
+            <option value="CSE">CSE</option>
+            <option value="ECE">ECE</option>
+            <option value="EEE">EEE</option>
+            <option value="CIVIL">CIVIL</option>
+            <option value="MECH">MECH</option>
+            <option value="CHEM">CHEM</option>
+            <option value="MME">MME</option>
+            <option value="AI/ML">AI/ML</option>
+          </select>
+          <label class="input-label">Branch</label>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-icon">🔒</div>
+        <input type="password" id="regPassword" placeholder="Min 8 chars, letters+numbers+special" class="form-input"/>
+        <label class="input-label">Password</label>
+        <button class="eye-btn" onclick="togglePassword('regPassword', this)">👁</button>
+      </div>
+
+      <div class="password-strength" id="strengthBar">
+        <div class="strength-fill" id="strengthFill"></div>
+      </div>
+      <p class="strength-text" id="strengthText"></p>
+
+      <div class="error-msg" id="registerError"></div>
+      <div class="success-msg" id="registerSuccess"></div>
+
+      <button class="submit-btn" onclick="handleRegister()">
+        <span class="btn-text">Create Account</span>
+        <div class="btn-loader" style="display:none"></div>
+        <div class="btn-shine"></div>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

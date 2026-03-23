@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "chats": {
+      "$roomId": {
+        "messages": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          "$messageId": {
+            ".validate": "newData.hasChildren(['uid','name','timestamp']) && (newData.child('text').isString() || newData.child('image').isString())"
+          }
+        }
+      }
+    },
+    "complaints": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null",
+      "$complaintId": {
+        ".validate": "newData.hasChildren(['from','subject','body','timestamp'])"
+      }
+    }
+  }
+}

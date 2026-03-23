@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — RGUKT Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+  <style>
+    .page-bg { background: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1920&q=80') center/cover no-repeat fixed; }
+    .page-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(5,10,26,0.88),rgba(10,15,35,0.82)); }
+
+    .welcome-banner {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px 32px;
+      max-width: 1100px; margin: 0 auto 32px;
+      display: flex; align-items: center; gap: 20px;
+      animation: slideIn 0.6s ease;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+    .welcome-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 900;
+      box-shadow: 0 0 24px rgba(0,212,255,0.4);
+      flex-shrink: 0;
+    }
+    .welcome-text h2 { font-family:'Orbitron',monospace; font-size:20px; color:var(--primary); margin-bottom:4px; }
+    .welcome-text p { color:var(--text-muted); font-size:13px; }
+    .welcome-tags { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+    .tag {
+      padding:3px 10px; border-radius:20px;
+      font-size:11px; font-weight:600; letter-spacing:1px;
+      border:1px solid;
+    }
+    .tag-batch { border-color:var(--primary); color:var(--primary); background:rgba(0,212,255,0.08); }
+    .tag-branch { border-color:var(--secondary); color:var(--secondary); background:rgba(123,47,255,0.08); }
+
+    .cards-grid { max-width: 700px; }
+    .feature-card.college { --hover-color: #00d4ff; }
+    .feature-card.hostel { --hover-color: #ff6b35; }
+    .feature-card:hover { border-color: var(--hover-color); }
+
+    .stats-bar {
+      display:flex; gap:16px; flex-wrap:wrap;
+      max-width:1100px; margin:0 auto 24px;
+      padding:0 32px;
+    }
+    .stat-chip {
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      border-radius:12px; padding:10px 18px;
+      font-size:12px; color:var(--text-muted);
+      display:flex; align-items:center; gap:8px;
+      animation:fadeIn 0.5s ease both;
+    }
+    .stat-chip span { font-weight:700; color:var(--primary); font-size:14px; }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  </style>
+</head>
+<body>
+
+<div class="page-bg"><div class="overlay"></div></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div>
+      <div class="nav-title">RGUKT</div>
+      <div class="nav-subtitle">Student Portal</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span class="nav-username" id="navUsername">Loading...</span>
+    </div>
+    <button class="nav-logout-btn" onclick="logout()">⏻ <span>Logout</span></button>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div style="padding:0 32px; max-width:1100px; margin:0 auto;">
+    <div class="welcome-banner" id="welcomeBanner">
+      <div class="welcome-avatar" id="welcomeAvatar">?</div>
+      <div class="welcome-text">
+        <h2>Welcome back, <span id="welcomeName">Student</span>!</h2>
+        <p>Your gateway to academics, hostel management, and more.</p>
+        <div class="welcome-tags">
+          <span class="tag tag-batch" id="tagBatch">Loading...</span>
+          <span class="tag tag-branch" id="tagBranch">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-hero" style="padding-top:0;">
+    <div class="page-hero-icon">🏛</div>
+    <h1>Select a Section</h1>
+    <p>Choose where you want to go today</p>
+  </div>
+
+  <div class="cards-grid" style="grid-template-columns:1fr 1fr; max-width:640px; margin:0 auto;">
+    <div class="feature-card college" onclick="goTo('college.html')">
+      <span class="card-icon">🎓</span>
+      <div class="card-title">College</div>
+      <div class="card-desc">Academics, complaints, domain chats & competitive exams</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="feature-card hostel" onclick="goTo('hostel.html')">
+      <span class="card-icon">🏠</span>
+      <div class="card-title">Hostel</div>
+      <div class="card-desc">Hostel services, complaints, and facilities management</div>
+      <div class="card-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+  requireAuth(async (user) => {
+    const data = await getCurrentUserData();
+    const initials = data.name ? data.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) : '?';
+    document.getElementById('navAvatar').textContent = initials;
+    document.getElementById('navUsername').textContent = data.name || user.email;
+    document.getElementById('welcomeAvatar').textContent = initials;
+    document.getElementById('welcomeName').textContent = (data.name || '').split(' ')[0];
+    document.getElementById('tagBatch').textContent = data.batch || 'N/A';
+    document.getElementById('tagBranch').textContent = data.branch || 'N/A';
+    sessionStorage.setItem('userData', JSON.stringify(data));
+  });
+
+  function goTo(page) { window.location.href = page; }
+  function logout() { auth.signOut().then(() => window.location.href = '../index.html'); }
+</script>
+</body>
+</html>

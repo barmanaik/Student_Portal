@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Notices — RGUKT Portal</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+
+  <style>
+    .page-bg {
+      background: linear-gradient(135deg,#050a1a,#140a05);
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+
+    .notice-card {
+      background: rgba(255,255,255,0.05);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="page-bg"></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div>
+      <div class="nav-title">RGUKT</div>
+      <div class="nav-subtitle">Notices</div>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <button class="nav-back-btn" onclick="history.back()">← Back</button>
+  </div>
+</nav>
+
+<div class="page-content">
+  <h1>📢 Hostel Notices</h1>
+
+  <div id="notices-container">
+    <p>Loading notices...</p>
+  </div>
+</div>
+
+<script>
+async function loadNotices() {
+  const container = document.getElementById("notices-container");
+
+  try {
+    const res = await fetch("https://opensheet.elk.sh/1BjEDeQLGweLQTkActNwayfu2PE1T9Fn7EgLj8UvXpoE/Notices");
+    const data = await res.json();
+
+    container.innerHTML = "";
+
+    data.reverse().forEach(n => {
+      container.innerHTML += `
+        <div class="notice-card">
+          <h3>${n.title || "No Title"}</h3>
+          <p>${n.description || "No Description"}</p>
+          <small>${n.date || ""}</small>
+        </div>
+      `;
+    });
+
+  } catch (err) {
+    container.innerHTML = "<p style='color:red;'>Failed to load notices</p>";
+  }
+}
+
+loadNotices();
+</script>
+
+</body>
+</html>

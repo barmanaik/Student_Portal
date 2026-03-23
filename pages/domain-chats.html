@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Domain Chats — RGUKT Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+  <style>
+    .page-bg { background: url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&q=80') center/cover no-repeat fixed; }
+    .page-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(5,10,26,0.9),rgba(10,5,30,0.88)); }
+
+    /* Domain selection modal */
+    .domain-modal {
+      position: fixed; inset:0; z-index:200;
+      background:rgba(0,0,0,0.8); backdrop-filter:blur(10px);
+      display:flex; align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .domain-modal-box {
+      background:rgba(10,18,40,0.97);
+      border:1px solid var(--glass-border);
+      border-radius:24px; padding:36px;
+      max-width:560px; width:100%;
+      max-height:80vh; overflow-y:auto;
+      animation:boxPop 0.4s ease;
+    }
+    @keyframes boxPop{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+    .domain-modal-box h3 {
+      font-family:'Orbitron',monospace; font-size:18px;
+      color:var(--primary); margin-bottom:8px; text-align:center;
+    }
+    .domain-modal-box p { color:var(--text-muted); font-size:12px; text-align:center; margin-bottom:24px; }
+
+    .domain-section-title {
+      font-size:11px; font-weight:700; letter-spacing:2px;
+      color:var(--secondary); text-transform:uppercase;
+      margin:16px 0 10px; padding-left:4px;
+    }
+    .domain-chip-grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+    .domain-chip {
+      padding:8px 16px;
+      background:var(--glass); border:1px solid var(--glass-border);
+      border-radius:20px; cursor:pointer;
+      font-family:'Exo 2',sans-serif; font-size:13px;
+      transition:all 0.2s; color:var(--text);
+    }
+    .domain-chip:hover, .domain-chip.active {
+      background:rgba(123,47,255,0.15);
+      border-color:var(--secondary); color:var(--secondary);
+      box-shadow:0 0 12px rgba(123,47,255,0.3);
+    }
+    .confirm-btn {
+      width:100%; padding:14px; margin-top:20px;
+      background:linear-gradient(135deg,var(--secondary),var(--primary));
+      border:none; border-radius:12px; color:#fff;
+      font-family:'Exo 2',sans-serif; font-size:15px; font-weight:700;
+      cursor:pointer; transition:all 0.3s;
+    }
+    .confirm-btn:hover{opacity:0.9;transform:translateY(-1px)}
+
+    /* Domain rooms list */
+    .domain-header-card {
+      background:var(--card-bg); backdrop-filter:blur(20px);
+      border:1px solid var(--glass-border); border-radius:20px;
+      padding:24px 28px; max-width:900px; margin:0 auto 24px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      flex-wrap:wrap;
+      animation:fadeSlide 0.5s ease;
+    }
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .domain-header-card h3{font-family:'Orbitron',monospace;font-size:16px;color:var(--primary);}
+    .domain-header-card p{color:var(--text-muted);font-size:13px;margin-top:4px;}
+    .change-btn{
+      padding:8px 18px;
+      background:var(--glass); border:1px solid var(--glass-border);
+      border-radius:8px; color:var(--text-muted);
+      font-family:'Exo 2',sans-serif; font-size:12px; cursor:pointer;
+      transition:all 0.2s; white-space:nowrap;
+    }
+    .change-btn:hover{border-color:var(--primary);color:var(--primary);}
+
+    .chat-room-card {
+      background:var(--card-bg); backdrop-filter:blur(16px);
+      border:1px solid var(--glass-border); border-radius:16px;
+      padding:20px 24px; cursor:pointer;
+      display:flex; align-items:center; gap:16px;
+      transition:all 0.3s; animation:fadeSlide 0.4s ease both;
+      position:relative; overflow:hidden;
+    }
+    .chat-room-card::before{
+      content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+      background:linear-gradient(to bottom,var(--secondary),var(--primary));
+    }
+    .chat-room-card:hover{
+      transform:translateX(4px);
+      border-color:var(--primary);
+      box-shadow:0 8px 32px rgba(0,0,0,0.3);
+    }
+    .chat-room-card.my-domain{
+      border-color:rgba(123,47,255,0.4);
+      background:rgba(123,47,255,0.06);
+    }
+    .chat-room-card.my-domain::before{background:var(--secondary);}
+    .room-icon{font-size:28px;flex-shrink:0;}
+    .room-name{font-family:'Orbitron',monospace;font-size:14px;margin-bottom:4px;color:var(--text);}
+    .room-desc{font-size:12px;color:var(--text-muted);}
+    .my-domain-badge{
+      margin-left:auto;
+      padding:3px 10px; border-radius:12px;
+      font-size:10px; font-weight:700; letter-spacing:1px;
+      background:rgba(123,47,255,0.2); border:1px solid var(--secondary);
+      color:var(--secondary); white-space:nowrap; flex-shrink:0;
+    }
+    .rooms-list{max-width:720px;margin:0 auto;padding:0 24px 48px;display:flex;flex-direction:column;gap:12px;}
+  </style>
+</head>
+<body>
+<div class="page-bg"><div class="overlay"></div></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div><div class="nav-title">RGUKT</div><div class="nav-subtitle">Domain Chats</div></div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-back-btn" onclick="history.back()">← <span>College</span></button>
+    <button class="nav-logout-btn" onclick="logout()">⏻</button>
+  </div>
+</nav>
+
+<!-- Domain selection modal (shown on first visit) -->
+<div class="domain-modal" id="domainModal" style="display:none;">
+  <div class="domain-modal-box">
+    <h3>🎯 Choose Your Domain</h3>
+    <p>Select your primary domain of interest. You can change this later.</p>
+
+    <div id="domainOptions"></div>
+
+    <button class="confirm-btn" onclick="confirmDomain()">✅ Confirm My Domain</button>
+  </div>
+</div>
+
+<div class="page-content" id="pageContent" style="display:none;">
+  <div class="breadcrumb">
+    <a href="dashboard.html">🏠</a><span>›</span>
+    <a href="college.html">College</a><span>›</span>
+    <span>Domain Chats</span>
+  </div>
+  <div class="page-hero">
+    <div class="page-hero-icon">💬</div>
+    <h1>Domain Chats</h1>
+    <p>Real-time discussions with peers in your domain</p>
+  </div>
+
+  <div style="padding:0 24px;max-width:900px;margin:0 auto 24px;">
+    <div class="domain-header-card">
+      <div>
+        <h3>Your Active Domain: <span id="activeDomainName" style="color:var(--secondary)">—</span></h3>
+        <p>Your messages are tagged to this domain • You can access all available rooms</p>
+      </div>
+      <button class="change-btn" onclick="showDomainModal()">✏ Change Domain</button>
+    </div>
+  </div>
+
+  <div class="rooms-list" id="roomsList"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+  const CSE_DOMAINS = [
+    {id:'ai-ml', icon:'🤖', name:'AI / Machine Learning', desc:'Artificial Intelligence, Deep Learning, Neural Networks'},
+    {id:'data-science', icon:'📊', name:'Data Science', desc:'Analytics, Statistics, Visualization'},
+    {id:'cybersecurity', icon:'🔐', name:'Cybersecurity', desc:'Ethical Hacking, Network Security'},
+    {id:'big-data', icon:'🗄', name:'Big Data Analytics', desc:'Hadoop, Spark, Data Pipelines'},
+    {id:'cloud', icon:'☁️', name:'Cloud Computing', desc:'AWS, Azure, GCP'},
+    {id:'software-eng', icon:'⚙️', name:'Software Engineering', desc:'Architecture, Design Patterns, Agile'},
+    {id:'devops', icon:'🚀', name:'DevOps & SRE', desc:'CI/CD, Docker, Kubernetes'},
+    {id:'computer-vision', icon:'👁', name:'Computer Vision', desc:'OpenCV, Image Processing, Deep Learning'},
+    {id:'ar-vr', icon:'🥽', name:'AR/VR Game Dev', desc:'Unity, Unreal Engine, Mixed Reality'},
+    {id:'uiux', icon:'🎨', name:'UI/UX Design', desc:'Figma, User Research, Prototyping'},
+    {id:'gate-cse', icon:'📝', name:'GATE CSE', desc:'GATE preparation for CSE students'}
+  ];
+
+  const BRANCH_DOMAINS = {
+    ECE: [{id:'gate-ece',icon:'📡',name:'GATE ECE',desc:'Electronics & Communication GATE prep'},{id:'vlsi',icon:'💾',name:'VLSI Design',desc:'IC Design, FPGA, HDL'}],
+    EEE: [{id:'gate-eee',icon:'⚡',name:'GATE EEE',desc:'Electrical Engineering GATE prep'},{id:'power-sys',icon:'🔌',name:'Power Systems',desc:'Grid, Renewables, Power Electronics'}],
+    CIVIL: [{id:'gate-civil',icon:'🏗',name:'GATE CIVIL',desc:'Civil Engineering GATE prep'},{id:'struct',icon:'🌉',name:'Structural Engineering',desc:'Design, Analysis, Construction'}],
+    MECH: [{id:'gate-mech',icon:'⚙',name:'GATE MECH',desc:'Mechanical Engineering GATE prep'},{id:'cad',icon:'🔧',name:'CAD/CAM',desc:'Design, Manufacturing, Robotics'}],
+    CHEM: [{id:'gate-chem',icon:'🧪',name:'GATE CH',desc:'Chemical Engineering GATE prep'},{id:'proc',icon:'🏭',name:'Process Engineering',desc:'Chemical Processes, Plant Design'}],
+    MME:  [{id:'gate-mme',icon:'⛏',name:'GATE MT',desc:'Metallurgy GATE prep'},{id:'mats',icon:'🔩',name:'Materials Science',desc:'Nanotechnology, Composites'}],
+    'AI/ML': [{id:'gate-aiml',icon:'🧠',name:'GATE AI',desc:'Artificial Intelligence GATE prep'}]
+  };
+
+  let userData = {};
+  let selectedDomain = null;
+
+  requireAuth(async (user) => {
+    const data = await getCurrentUserData();
+    userData = data;
+
+    if (!data.domain) {
+      showDomainModal();
+    } else {
+      selectedDomain = data.domain;
+      showRooms();
+    }
+  });
+
+  function getDomainList() {
+    const isCSE = userData.branch === 'CSE' || userData.batch === 'PUC';
+    let domains = [...CSE_DOMAINS];
+    if (!isCSE && userData.branch && BRANCH_DOMAINS[userData.branch]) {
+      domains = [...(BRANCH_DOMAINS[userData.branch] || []), ...domains];
+    }
+    return domains;
+  }
+
+  function showDomainModal() {
+    document.getElementById('pageContent').style.display = 'none';
+    const modal = document.getElementById('domainModal');
+    modal.style.display = 'flex';
+    const container = document.getElementById('domainOptions');
+    container.innerHTML = '';
+    const domains = getDomainList();
+    const isCSE = userData.branch === 'CSE';
+
+    if (!isCSE && userData.branch && BRANCH_DOMAINS[userData.branch]) {
+      container.innerHTML += `<div class="domain-section-title">🏛 ${userData.branch} Domains</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'domain-chip-grid';
+      (BRANCH_DOMAINS[userData.branch] || []).forEach(d => {
+        grid.innerHTML += `<div class="domain-chip ${selectedDomain === d.id ? 'active' : ''}" onclick="pickDomain('${d.id}',this)">${d.icon} ${d.name}</div>`;
+      });
+      container.appendChild(grid);
+    }
+
+    container.innerHTML += `<div class="domain-section-title">💻 CSE Domains</div>`;
+    const grid2 = document.createElement('div');
+    grid2.className = 'domain-chip-grid';
+    CSE_DOMAINS.forEach(d => {
+      grid2.innerHTML += `<div class="domain-chip ${selectedDomain === d.id ? 'active' : ''}" onclick="pickDomain('${d.id}',this)">${d.icon} ${d.name}</div>`;
+    });
+    container.appendChild(grid2);
+  }
+
+  function pickDomain(id, el) {
+    document.querySelectorAll('.domain-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedDomain = id;
+  }
+
+  async function confirmDomain() {
+    if (!selectedDomain) return alert('Please select a domain');
+    await db.ref('users/' + (await auth.currentUser).uid).update({ domain: selectedDomain });
+    userData.domain = selectedDomain;
+    document.getElementById('domainModal').style.display = 'none';
+    showRooms();
+  }
+
+  function showRooms() {
+    const domains = getDomainList();
+    document.getElementById('pageContent').style.display = 'block';
+    const myDomain = domains.find(d => d.id === userData.domain);
+    document.getElementById('activeDomainName').textContent = myDomain ? `${myDomain.icon} ${myDomain.name}` : '—';
+
+    const list = document.getElementById('roomsList');
+    list.innerHTML = '';
+
+    // My domain first
+    if (myDomain) {
+      const card = createRoomCard(myDomain, true, 0);
+      list.appendChild(card);
+    }
+    // Rest
+    domains.filter(d => d.id !== userData.domain).forEach((d, i) => {
+      list.appendChild(createRoomCard(d, false, i + 1));
+    });
+  }
+
+  function createRoomCard(domain, isMine, delay) {
+    const div = document.createElement('div');
+    div.className = `chat-room-card ${isMine ? 'my-domain' : ''}`;
+    div.style.animationDelay = delay * 0.06 + 's';
+    div.innerHTML = `
+      <div class="room-icon">${domain.icon}</div>
+      <div>
+        <div class="room-name">${domain.name}</div>
+        <div class="room-desc">${domain.desc}</div>
+      </div>
+      ${isMine ? '<div class="my-domain-badge">MY DOMAIN</div>' : ''}
+      <div style="margin-left:auto;color:var(--primary);font-size:20px;flex-shrink:0">${isMine ? '→' : '→'}</div>
+    `;
+    div.onclick = () => {
+      sessionStorage.setItem('chatRoom', JSON.stringify(domain));
+      location.href = 'chatroom.html';
+    };
+    return div;
+  }
+
+  function logout() { auth.signOut().then(() => location.href = '../index.html'); }
+</script>
+</body>
+</html>

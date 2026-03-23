@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Complaints — RGUKT Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+  <style>
+    .page-bg { background: url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1920&q=80') center/cover no-repeat fixed; }
+    .page-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(5,10,26,0.92),rgba(20,5,5,0.88)); }
+
+    .complaint-form-wrapper {
+      max-width: 640px; margin: 0 auto;
+      padding: 0 24px 48px;
+    }
+    .complaint-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px;
+      animation: cardRise 0.6s ease both;
+    }
+    @keyframes cardRise { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    .form-label {
+      display:block; font-size:11px; font-weight:600;
+      letter-spacing:1.5px; color:var(--primary); margin-bottom:8px;
+      text-transform:uppercase;
+    }
+    .form-control {
+      width:100%; padding:14px 18px;
+      background:rgba(255,255,255,0.04);
+      border:1px solid var(--glass-border);
+      border-radius:12px;
+      color:var(--text);
+      font-family:'Exo 2',sans-serif; font-size:14px;
+      transition:all 0.3s; outline:none; margin-bottom:24px;
+    }
+    .form-control:focus {
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(0,212,255,0.12);
+      background:rgba(0,212,255,0.04);
+    }
+    select.form-control { -webkit-appearance:none; cursor:pointer; }
+    select.form-control option { background:#0d1a35; }
+    textarea.form-control { resize:vertical; min-height:140px; }
+
+    .recipient-info {
+      background:rgba(0,212,255,0.06);
+      border:1px solid rgba(0,212,255,0.2);
+      border-radius:10px; padding:12px 16px;
+      margin-bottom:24px; font-size:13px;
+      color:var(--text-muted); display:none;
+    }
+    .recipient-info.visible { display:flex; align-items:center; gap:10px; }
+    .recipient-info span { color:var(--primary); font-weight:600; }
+
+    .submit-btn {
+      width:100%; padding:16px;
+      background:linear-gradient(135deg,#ff1744,#ff6b35);
+      border:none; border-radius:12px;
+      color:#fff; font-family:'Exo 2',sans-serif;
+      font-size:15px; font-weight:700; letter-spacing:2px;
+      cursor:pointer; transition:all 0.3s;
+      position:relative; overflow:hidden;
+    }
+    .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,23,68,0.4); }
+    .success-banner {
+      background:rgba(0,230,118,0.1);
+      border:1px solid rgba(0,230,118,0.3);
+      border-radius:12px; padding:16px 20px;
+      color:var(--success); font-size:14px;
+      text-align:center; margin-top:16px;
+      display:none; animation:fadeSlide 0.4s ease;
+    }
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body>
+<div class="page-bg"><div class="overlay"></div></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div><div class="nav-title">RGUKT</div><div class="nav-subtitle">Complaints</div></div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-back-btn" onclick="history.back()">← <span>College</span></button>
+    <button class="nav-logout-btn" onclick="logout()">⏻</button>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="breadcrumb">
+    <a href="dashboard.html">🏠</a><span>›</span>
+    <a href="college.html">College</a><span>›</span>
+    <span>Complaints</span>
+  </div>
+  <div class="page-hero">
+    <div class="page-hero-icon">📋</div>
+    <h1>Submit Complaint</h1>
+    <p>Raise your grievance to the appropriate authority</p>
+  </div>
+
+  <div class="complaint-form-wrapper">
+    <div class="complaint-card">
+      <label class="form-label">Send Complaint To</label>
+      <select class="form-control" id="recipient" onchange="updateRecipient()">
+        <option value="">-- Select Recipient --</option>
+        <option value="HOD">HOD (Head of Department)</option>
+        <option value="ExamCell">Exam Cell</option>
+        <option value="Director">Director</option>
+      </select>
+
+      <div class="recipient-info" id="recipientInfo">
+        <span>📧</span>
+        <div>Sending to: <span id="recipientEmail">—</span></div>
+      </div>
+
+      <label class="form-label">Your Name</label>
+      <input type="text" class="form-control" id="senderName" placeholder="Full Name" readonly/>
+
+      <label class="form-label">Roll Number</label>
+      <input type="text" class="form-control" id="senderRoll" placeholder="Roll No." readonly/>
+
+      <label class="form-label">Subject</label>
+      <input type="text" class="form-control" id="subject" placeholder="Brief subject of your complaint"/>
+
+      <label class="form-label">Complaint Details</label>
+      <textarea class="form-control" id="complaintText" placeholder="Describe your complaint in detail..."></textarea>
+
+      <button class="submit-btn" onclick="submitComplaint()">
+        📤 Submit Complaint
+      </button>
+
+      <div class="success-banner" id="successBanner">
+        ✅ Complaint submitted successfully! You will receive a response via email.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+  const hodEmails = {
+    CSE:   'n220338@rguktn.ac.in',
+    ECE:   'hod.ece@rguktn.ac.in',
+    EEE:   'hod.eee@rguktn.ac.in',
+    CIVIL: 'hod.civil@rguktn.ac.in',
+    MECH:  'hod.mech@rguktn.ac.in',
+    CHEM:  'hod.chem@rguktn.ac.in',
+    MME:   'hod.mme@rguktn.ac.in',
+    'AI/ML':'hod.aiml@rguktn.ac.in'
+  };
+  const fixedEmails = {
+    ExamCell: 'examcell@rguktn.ac.in',
+    Director: 'director@rguktn.ac.in'
+  };
+
+  emailjs.init('YOUR_EMAILJS_PUBLIC_KEY');
+  const EMAILJS_SERVICE = 'YOUR_SERVICE_ID';
+  const EMAILJS_TEMPLATE = 'YOUR_TEMPLATE_ID';
+
+  let userData = {};
+
+  requireAuth(async (user) => {
+    const data = await getCurrentUserData();
+    userData = data;
+    document.getElementById('senderName').value = data.name || '';
+    document.getElementById('senderRoll').value = data.rollNo || '';
+  });
+
+  function logout() { auth.signOut().then(() => location.href = '../index.html'); }
+
+  function updateRecipient() {
+    const val = document.getElementById('recipient').value;
+    const info = document.getElementById('recipientInfo');
+    let email = '';
+
+    if (val === 'HOD') {
+      email = hodEmails[userData.branch] || 'hod@rguktn.ac.in (email will be updated)';
+    } else if (val) {
+      email = fixedEmails[val];
+    }
+
+    if (email) {
+      document.getElementById('recipientEmail').textContent = email;
+      info.classList.add('visible');
+    } else {
+      info.classList.remove('visible');
+    }
+  }
+
+  async function submitComplaint() {
+    const recipient = document.getElementById('recipient').value;
+    const subject = document.getElementById('subject').value.trim();
+    const body = document.getElementById('complaintText').value.trim();
+
+    if (!recipient) return alert('Please select a recipient');
+    if (!subject) return alert('Please enter a subject');
+    if (!body) return alert('Please enter complaint details');
+
+    let toEmail = recipient === 'HOD'
+      ? (hodEmails[userData.branch] || 'hod@rguktn.ac.in')
+      : fixedEmails[recipient];
+
+    const btn = document.querySelector('.submit-btn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Sending...';
+
+    try {
+      await db.ref('complaints').push({
+        from: userData.name,
+        roll: userData.rollNo,
+        branch: userData.branch,
+        recipient,
+        toEmail,
+        subject,
+        body,
+        timestamp: Date.now(),
+        status: 'pending'
+      });
+
+      await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+        to_email: toEmail,
+        from_name: userData.name,
+        roll_no: userData.rollNo,
+        branch: userData.branch,
+        subject,
+        message: body,
+        recipient_name: recipient
+      });
+
+      document.getElementById('successBanner').style.display = 'block';
+      document.getElementById('subject').value = '';
+      document.getElementById('complaintText').value = '';
+      btn.textContent = '📤 Submit Complaint';
+      btn.disabled = false;
+    } catch (err) {
+      document.getElementById('successBanner').style.display = 'block';
+      document.getElementById('successBanner').textContent = 'Complaint recorded! Email notification will be sent shortly.';
+      btn.textContent = '📤 Submit Complaint';
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>

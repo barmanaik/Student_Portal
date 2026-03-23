@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Competitive Exams — RGUKT Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/shared.css"/>
+  <style>
+    .page-bg { background: url('https://images.unsplash.com/photo-1434030216411-0b793f4b6f57?w=1920&q=80') center/cover no-repeat fixed; }
+    .page-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(5,10,26,0.9),rgba(5,15,10,0.88)); }
+
+    /* ---- EXAM LIST ---- */
+    .exam-list { max-width:720px; margin:0 auto; padding:0 24px 48px; display:flex; flex-direction:column; gap:14px; }
+    .exam-card-row {
+      display:flex; align-items:center; gap:16px;
+      background:var(--card-bg); backdrop-filter:blur(16px);
+      border:1px solid var(--glass-border); border-radius:16px;
+      padding:20px 24px; cursor:pointer;
+      transition:all 0.3s; position:relative; overflow:hidden;
+      animation:fadeSlide 0.5s ease both;
+    }
+    @keyframes fadeSlide{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+    .exam-card-row:nth-child(1){animation-delay:0.05s}
+    .exam-card-row:nth-child(2){animation-delay:0.1s}
+    .exam-card-row:nth-child(3){animation-delay:0.15s}
+    .exam-card-row:nth-child(4){animation-delay:0.2s}
+    .exam-card-row:nth-child(5){animation-delay:0.25s}
+    .exam-card-row::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--exam-color,var(--primary)); }
+    .exam-card-row:hover { transform:translateX(6px); border-color:var(--exam-color,var(--primary)); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+    .exam-icon { font-size:32px; flex-shrink:0; }
+    .exam-info { flex:1; }
+    .exam-name { font-family:'Orbitron',monospace; font-size:15px; font-weight:700; margin-bottom:4px; }
+    .exam-desc { font-size:12px; color:var(--text-muted); }
+
+    /* ---- DETAIL VIEW ---- */
+    .exam-detail { display:none; }
+    .detail-header { text-align:center; margin-bottom:32px; }
+    .detail-icon { font-size:56px; margin-bottom:12px; filter:drop-shadow(0 0 20px rgba(0,212,255,0.4)); }
+    .detail-title { font-family:'Orbitron',monospace; font-size:24px; background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:6px; }
+    .detail-desc { color:var(--text-muted); font-size:13px; }
+
+    /* ---- MAIN TABS ---- */
+    .main-tabs {
+      display:flex; gap:0;
+      background:var(--card-bg); border:1px solid var(--glass-border);
+      border-radius:12px; overflow:hidden;
+      max-width:480px; margin:0 auto 32px;
+    }
+    .main-tab {
+      flex:1; padding:14px; background:none; border:none;
+      color:var(--text-muted); cursor:pointer;
+      font-family:'Exo 2',sans-serif; font-size:14px; font-weight:600;
+      transition:all 0.2s;
+    }
+    .main-tab.active { background:rgba(0,212,255,0.1); color:var(--primary); }
+
+    /* ---- SYLLABUS SUB-TABS (Overview / Folders) ---- */
+    .syllabus-subtabs {
+      display:flex; gap:8px; flex-wrap:wrap;
+      max-width:600px; margin:0 auto 28px;
+      padding:0 4px;
+    }
+    .sub-tab-btn {
+      padding:8px 20px;
+      background:var(--glass); border:1px solid var(--glass-border);
+      border-radius:20px; cursor:pointer;
+      font-family:'Exo 2',sans-serif; font-size:13px; font-weight:600;
+      color:var(--text-muted); transition:all 0.2s;
+    }
+    .sub-tab-btn.active, .sub-tab-btn:hover {
+      background:rgba(0,212,255,0.1); border-color:var(--primary); color:var(--primary);
+    }
+
+    /* ---- FOLDER GRID ---- */
+    .folder-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:16px; max-width:640px; margin:0 auto;
+      padding:0 4px;
+    }
+    .folder-card {
+      background:var(--card-bg); backdrop-filter:blur(16px);
+      border:1px solid var(--glass-border); border-radius:16px;
+      padding:24px 16px; text-align:center; cursor:pointer;
+      transition:all 0.3s; animation:cardIn 0.4s ease both;
+      position:relative; overflow:hidden;
+    }
+    @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .folder-card:hover {
+      transform:translateY(-4px);
+      border-color:var(--primary);
+      box-shadow:0 12px 36px rgba(0,0,0,0.35),0 0 20px rgba(0,212,255,0.1);
+    }
+    .folder-card::after {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,var(--primary),transparent);
+      transform:scaleX(0); transition:transform 0.3s;
+    }
+    .folder-card:hover::after { transform:scaleX(1); }
+    .folder-icon { font-size:40px; margin-bottom:12px; }
+    .folder-name { font-family:'Orbitron',monospace; font-size:13px; font-weight:700; color:var(--text); margin-bottom:6px; }
+    .folder-hint { font-size:11px; color:var(--text-muted); }
+
+    /* ---- PDF COMING SOON ---- */
+    .pdf-box {
+      background:rgba(255,179,0,0.07); border:1px solid rgba(255,179,0,0.22);
+      border-radius:20px; padding:48px 32px; text-align:center;
+      max-width:480px; margin:0 auto;
+      animation:cardIn 0.4s ease;
+    }
+    .pdf-box .icon { font-size:56px; margin-bottom:20px; }
+    .pdf-box h3 { font-family:'Orbitron',monospace; color:var(--warning,#ffb300); margin-bottom:10px; }
+    .pdf-box p { color:var(--text-muted); font-size:14px; line-height:1.6; }
+    .pdf-box .pdf-path { margin-top:14px; font-size:12px; color:rgba(255,179,0,0.5); font-family:monospace; }
+
+    /* ---- CHAT PANEL ---- */
+    .chat-launch-box {
+      background:var(--card-bg); border:1px solid var(--glass-border);
+      border-radius:20px; padding:40px 32px; text-align:center;
+      max-width:480px; margin:0 auto;
+      animation:cardIn 0.4s ease;
+    }
+    .chat-launch-box .icon { font-size:52px; margin-bottom:16px; }
+    .chat-launch-box h3 { font-family:'Orbitron',monospace; color:var(--primary); margin-bottom:8px; }
+    .chat-launch-box p { color:var(--text-muted); font-size:13px; margin-bottom:24px; line-height:1.6; }
+    .launch-btn {
+      padding:14px 36px;
+      background:linear-gradient(135deg,var(--secondary),var(--primary));
+      border:none; border-radius:14px; color:#fff;
+      font-family:'Exo 2',sans-serif; font-size:15px; font-weight:700;
+      cursor:pointer; transition:all 0.3s; letter-spacing:1px;
+    }
+    .launch-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,255,0.4); }
+
+    /* ---- BACK BUTTON ---- */
+    .back-row {
+      display:flex; align-items:center; gap:8px;
+      background:none; border:none; color:var(--text-muted);
+      cursor:pointer; font-family:'Exo 2',sans-serif; font-size:14px;
+      margin-bottom:24px; padding:4px 8px; border-radius:8px;
+      transition:all 0.2s;
+    }
+    .back-row:hover { color:var(--primary); background:rgba(0,212,255,0.06); }
+
+    /* Content container */
+    .detail-body { max-width:700px; margin:0 auto; padding:0 24px 48px; }
+  </style>
+</head>
+<body>
+<div class="page-bg"><div class="overlay"></div></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">R</div>
+    <div><div class="nav-title">RGUKT</div><div class="nav-subtitle">Competitive Exams</div></div>
+  </div>
+  <div class="nav-right">
+    <button class="nav-back-btn" onclick="history.back()">← <span>College</span></button>
+    <button class="nav-logout-btn" onclick="logout()">⏻</button>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="breadcrumb">
+    <a href="dashboard.html">🏠</a><span>›</span>
+    <a href="college.html">College</a><span>›</span>
+    <span id="breadcrumbExam">Competitive Exams</span>
+  </div>
+
+  <!-- ===== LIST VIEW ===== -->
+  <div id="listView">
+    <div class="page-hero">
+      <div class="page-hero-icon">🏆</div>
+      <h1>Competitive Exams</h1>
+      <p>Syllabus resources & live discussion chats for major exams</p>
+    </div>
+    <div class="exam-list">
+      <div class="exam-card-row" style="--exam-color:#ff6b35" onclick="openExam('upsc')">
+        <div class="exam-icon">🏛</div>
+        <div class="exam-info"><div class="exam-name">UPSC</div><div class="exam-desc">Civil Services Examination — IAS, IPS, IFS & more</div></div>
+        <div style="color:var(--text-muted)">→</div>
+      </div>
+      <div class="exam-card-row" style="--exam-color:#00e676" onclick="openExam('ssc')">
+        <div class="exam-icon">📊</div>
+        <div class="exam-info"><div class="exam-name">SSC</div><div class="exam-desc">Staff Selection Commission — CGL, CHSL, MTS & more</div></div>
+        <div style="color:var(--text-muted)">→</div>
+      </div>
+      <div class="exam-card-row" style="--exam-color:#00d4ff" onclick="openExam('rrb')">
+        <div class="exam-icon">🚂</div>
+        <div class="exam-info"><div class="exam-name">RRB</div><div class="exam-desc">Railway Recruitment — NTPC, Group D, JE & ALP</div></div>
+        <div style="color:var(--text-muted)">→</div>
+      </div>
+      <div class="exam-card-row" style="--exam-color:#7b2fff" onclick="openExam('gate')">
+        <div class="exam-icon">⚙️</div>
+        <div class="exam-info"><div class="exam-name">GATE</div><div class="exam-desc">Graduate Aptitude Test — M.Tech admissions & PSU jobs</div></div>
+        <div style="color:var(--text-muted)">→</div>
+      </div>
+      <div class="exam-card-row" style="--exam-color:#ffd700" onclick="openExam('banking')">
+        <div class="exam-icon">🏦</div>
+        <div class="exam-info"><div class="exam-name">Banking</div><div class="exam-desc">IBPS PO/Clerk, SBI PO, RBI Grade B & more</div></div>
+        <div style="color:var(--text-muted)">→</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DETAIL VIEW ===== -->
+  <div id="examDetail" class="exam-detail">
+    <div class="detail-body">
+
+      <button class="back-row" onclick="backToList()">← Back to Exams</button>
+
+      <div class="detail-header">
+        <div class="detail-icon" id="detailIcon"></div>
+        <div class="detail-title" id="detailName"></div>
+        <div class="detail-desc" id="detailDesc"></div>
+      </div>
+
+      <!-- Main tabs: Syllabus | Chat -->
+      <div class="main-tabs">
+        <button class="main-tab active" id="tabSyllabus" onclick="switchMainTab('syllabus')">📖 Syllabus</button>
+        <button class="main-tab" id="tabChat" onclick="switchMainTab('chat')">💬 Discussion</button>
+      </div>
+
+      <!-- ===== SYLLABUS PANEL ===== -->
+      <div id="syllabusPanel">
+        <!-- Sub-tabs: Overview | Folders -->
+        <div class="syllabus-subtabs" id="syllabusSubtabs"></div>
+        <!-- Content -->
+        <div id="syllabusContent"></div>
+      </div>
+
+      <!-- ===== CHAT PANEL ===== -->
+      <div id="chatPanel" style="display:none;">
+        <div class="chat-launch-box">
+          <div class="icon" id="chatIcon">💬</div>
+          <h3 id="chatTitle">Discussion Chat</h3>
+          <p id="chatDesc">Join the live room for aspirants.<br>Ask questions, share resources & collaborate with peers!</p>
+          <button class="launch-btn" onclick="launchExamChat()">🚀 Open Chat Room</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>
+
+  /* ================================================================
+     EXAM DEFINITIONS
+     Each exam has:
+       - icon, fullName, desc, chatId
+       - syllabus.overview  → shown in "📋 Overview" sub-tab
+       - syllabus.folders   → array of { icon, name, hint }
+                              shown as folder cards; clicking opens a
+                              "coming soon" box with the folder path
+     ================================================================ */
+  const EXAMS = {
+    upsc: {
+      icon: '🏛', fullName: 'UPSC Civil Services', color: '#ff6b35',
+      desc: 'Union Public Service Commission — IAS, IPS, IFS and other central services',
+      chatId: 'exam-upsc',
+      syllabus: {
+        overview: {
+          title: 'UPSC Syllabus Overview',
+          body: 'UPSC Civil Services Exam is conducted in three stages:\n• Preliminary (Objective)\n• Mains (Descriptive)\n• Interview / Personality Test\n\nSelect a folder below to explore stage-wise syllabus & study material.'
+        },
+        folders: [
+          { icon: '📝', name: 'Prelims', hint: 'GS Paper I & CSAT (Paper II)' },
+          { icon: '📜', name: 'Mains', hint: 'GS I–IV, Essay, Optional Subject' },
+          { icon: '🎤', name: 'Interview', hint: 'Personality Test preparation' },
+          { icon: '📚', name: 'Optional Subjects', hint: 'Subject-wise detailed syllabus' },
+          { icon: '📰', name: 'Current Affairs', hint: 'Monthly compilations & notes' }
+        ]
+      }
+    },
+    ssc: {
+      icon: '📊', fullName: 'SSC Exams', color: '#00e676',
+      desc: 'Staff Selection Commission — CGL, CHSL, MTS, GD & more',
+      chatId: 'exam-ssc',
+      syllabus: {
+        overview: {
+          title: 'SSC Syllabus Overview',
+          body: 'SSC conducts multiple exams:\n• CGL (Combined Graduate Level)\n• CHSL (Combined Higher Secondary Level)\n• MTS (Multi-Tasking Staff)\n• GD Constable\n\nEach exam has Tier I (CBT) and Tier II (CBT/Descriptive) stages.'
+        },
+        folders: [
+          { icon: '🏅', name: 'CGL', hint: 'Tier I, II, III & IV syllabus' },
+          { icon: '📋', name: 'CHSL', hint: 'Tier I & II syllabus' },
+          { icon: '📄', name: 'MTS', hint: 'Paper I & II syllabus' },
+          { icon: '🛡️', name: 'GD Constable', hint: 'CBT & Physical standards' },
+          { icon: '🧮', name: 'Quantitative Aptitude', hint: 'Topic-wise practice material' },
+          { icon: '📖', name: 'English Language', hint: 'Grammar, comprehension & vocab' }
+        ]
+      }
+    },
+    rrb: {
+      icon: '🚂', fullName: 'RRB (Railway Recruitment)', color: '#00d4ff',
+      desc: 'Railway Recruitment Board — NTPC, Group D, JE & ALP',
+      chatId: 'exam-rrb',
+      syllabus: {
+        overview: {
+          title: 'RRB Syllabus Overview',
+          body: 'RRB recruits for various railway posts:\n• NTPC (Non-Technical Popular Categories)\n• Group D\n• Junior Engineer (JE)\n• ALP (Assistant Loco Pilot)\n\nExams are conducted in CBT stages followed by PET/Medical.'
+        },
+        folders: [
+          { icon: '🔷', name: 'NTPC', hint: 'CBT 1 & CBT 2 syllabus' },
+          { icon: '🔵', name: 'Group D', hint: 'CBT & PET syllabus' },
+          { icon: '⚙️', name: 'Junior Engineer', hint: 'JE CBT 1 & CBT 2 syllabus' },
+          { icon: '🚈', name: 'ALP', hint: 'CBT 1, CBT 2 & CBAT syllabus' },
+          { icon: '🔢', name: 'Mathematics', hint: 'Topic-wise study material' },
+          { icon: '🌍', name: 'General Awareness', hint: 'GK, current affairs & science' }
+        ]
+      }
+    },
+    gate: {
+      icon: '⚙️', fullName: 'GATE', color: '#7b2fff',
+      desc: 'Graduate Aptitude Test in Engineering — M.Tech admissions & PSU jobs',
+      chatId: 'exam-gate',
+      syllabus: {
+        overview: {
+          title: 'GATE Syllabus Overview',
+          body: 'GATE is a national-level exam for:\n• M.Tech / M.S. admissions at IITs, NITs\n• PSU recruitment (BHEL, NTPC, ONGC etc.)\n\nPapers available: CS, ECE, EEE, ME, CE, CH, MT and more.\nSelect your branch folder below.'
+        },
+        folders: [
+          { icon: '💻', name: 'CS / IT', hint: 'Computer Science & Information Technology' },
+          { icon: '📡', name: 'ECE', hint: 'Electronics & Communication Engineering' },
+          { icon: '⚡', name: 'EEE', hint: 'Electrical Engineering' },
+          { icon: '🔧', name: 'Mechanical', hint: 'Mechanical Engineering' },
+          { icon: '🏗️', name: 'Civil', hint: 'Civil Engineering' },
+          { icon: '🧪', name: 'Chemical', hint: 'Chemical Engineering' },
+          { icon: '⛏️', name: 'Metallurgy', hint: 'Metallurgical Engineering (MT)' },
+          { icon: '🧠', name: 'AI / DA', hint: 'Artificial Intelligence & Data Science' },
+          { icon: '📐', name: 'General Aptitude', hint: 'Common to all GATE papers' }
+        ]
+      }
+    },
+    banking: {
+      icon: '🏦', fullName: 'Banking Exams', color: '#ffd700',
+      desc: 'IBPS PO/Clerk, SBI PO, RBI Grade B & more',
+      chatId: 'exam-banking',
+      syllabus: {
+        overview: {
+          title: 'Banking Exams Overview',
+          body: 'Major banking exams:\n• IBPS PO & Clerk\n• SBI PO & Clerk\n• RBI Grade B & Assistant\n• NABARD Grade A\n\nExams typically have Prelims, Mains, and Interview stages.'
+        },
+        folders: [
+          { icon: '🏛️', name: 'IBPS PO', hint: 'Prelims & Mains syllabus' },
+          { icon: '🗂️', name: 'IBPS Clerk', hint: 'Prelims & Mains syllabus' },
+          { icon: '🏦', name: 'SBI PO', hint: 'Prelims, Mains & GD/PI' },
+          { icon: '📋', name: 'SBI Clerk', hint: 'Junior Associate syllabus' },
+          { icon: '💹', name: 'RBI Grade B', hint: 'Phase I & II syllabus' },
+          { icon: '🔢', name: 'Quantitative Aptitude', hint: 'Data interpretation & arithmetic' },
+          { icon: '🧩', name: 'Reasoning Ability', hint: 'Puzzles, syllogisms & more' },
+          { icon: '📰', name: 'Banking Awareness', hint: 'Banking & financial topics' }
+        ]
+      }
+    }
+  };
+
+  let currentExam = null;
+  let currentSyllabusTab = 'overview'; // 'overview' | folder name
+
+  requireAuth(() => {});
+  function logout() { auth.signOut().then(() => location.href = '../index.html'); }
+
+  /* ---- OPEN EXAM ---- */
+  function openExam(id) {
+    currentExam = EXAMS[id];
+    currentExam._id = id;
+    if (!currentExam) return;
+
+    document.getElementById('listView').style.display = 'none';
+    document.getElementById('examDetail').style.display = 'block';
+    document.getElementById('breadcrumbExam').textContent = currentExam.fullName;
+
+    document.getElementById('detailIcon').textContent = currentExam.icon;
+    document.getElementById('detailName').textContent = currentExam.fullName;
+    document.getElementById('detailDesc').textContent = currentExam.desc;
+    document.getElementById('chatIcon').textContent = currentExam.icon;
+    document.getElementById('chatTitle').textContent = currentExam.fullName + ' — Discussion';
+    document.getElementById('chatDesc').textContent = `Join the live discussion room for ${currentExam.fullName} aspirants. Ask questions, share notes and help each other!`;
+
+    switchMainTab('syllabus');
+    buildSyllabusSubtabs();
+    showOverview();
+  }
+
+  /* ---- BACK ---- */
+  function backToList() {
+    document.getElementById('listView').style.display = 'block';
+    document.getElementById('examDetail').style.display = 'none';
+    document.getElementById('breadcrumbExam').textContent = 'Competitive Exams';
+    currentExam = null;
+  }
+
+  /* ---- MAIN TABS ---- */
+  function switchMainTab(tab) {
+    document.getElementById('tabSyllabus').classList.toggle('active', tab === 'syllabus');
+    document.getElementById('tabChat').classList.toggle('active', tab === 'chat');
+    document.getElementById('syllabusPanel').style.display = tab === 'syllabus' ? 'block' : 'none';
+    document.getElementById('chatPanel').style.display = tab === 'chat' ? 'block' : 'none';
+  }
+
+  /* ---- SYLLABUS SUB-TABS ---- */
+  function buildSyllabusSubtabs() {
+    const container = document.getElementById('syllabusSubtabs');
+    container.innerHTML = '';
+
+    // Overview button
+    const ov = document.createElement('button');
+    ov.className = 'sub-tab-btn active';
+    ov.id = 'subtab-overview';
+    ov.textContent = '📋 Overview';
+    ov.onclick = () => showOverview();
+    container.appendChild(ov);
+
+    // Folders button
+    const fl = document.createElement('button');
+    fl.className = 'sub-tab-btn';
+    fl.id = 'subtab-folders';
+    fl.textContent = '📂 Syllabus Folders';
+    fl.onclick = () => showFolders();
+    container.appendChild(fl);
+  }
+
+  function setActiveSubtab(which) {
+    document.getElementById('subtab-overview').classList.toggle('active', which === 'overview');
+    document.getElementById('subtab-folders').classList.toggle('active', which === 'folders');
+  }
+
+  /* ---- OVERVIEW ---- */
+  function showOverview() {
+    setActiveSubtab('overview');
+    const ov = currentExam.syllabus.overview;
+    const lines = ov.body.split('\n').map(l => `<div style="margin-bottom:6px">${escHtml(l)}</div>`).join('');
+    document.getElementById('syllabusContent').innerHTML = `
+      <div style="background:rgba(255,179,0,0.07);border:1px solid rgba(255,179,0,0.22);border-radius:20px;padding:36px;max-width:580px;margin:0 auto;animation:cardIn 0.3s ease">
+        <div style="font-size:40px;text-align:center;margin-bottom:16px">📋</div>
+        <h3 style="font-family:'Orbitron',monospace;color:var(--warning,#ffb300);text-align:center;margin-bottom:20px;font-size:16px">${escHtml(ov.title)}</h3>
+        <div style="color:var(--text-muted);font-size:14px;line-height:1.8">${lines}</div>
+        <div style="margin-top:24px;text-align:center">
+          <button class="sub-tab-btn active" style="font-size:14px;padding:12px 28px;" onclick="showFolders()">📂 Browse Syllabus Folders →</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---- FOLDER GRID ---- */
+  function showFolders() {
+    setActiveSubtab('folders');
+    const folders = currentExam.syllabus.folders;
+    const cards = folders.map((f, i) => `
+      <div class="folder-card" style="animation-delay:${i*0.05}s" onclick="openFolder('${escHtml(f.name)}')">
+        <div class="folder-icon">${f.icon}</div>
+        <div class="folder-name">${escHtml(f.name)}</div>
+        <div class="folder-hint">${escHtml(f.hint)}</div>
+      </div>`).join('');
+
+    document.getElementById('syllabusContent').innerHTML = `<div class="folder-grid">${cards}</div>`;
+  }
+
+  /* ---- FOLDER OPEN (coming soon, ready to add files) ---- */
+  function openFolder(folderName) {
+    const path = `${currentExam.fullName} → ${folderName}`;
+    document.getElementById('syllabusContent').innerHTML = `
+      <div class="pdf-box">
+        <div class="icon">📂</div>
+        <h3>${escHtml(folderName)}</h3>
+        <p>Study materials, PDFs and notes for <strong style="color:var(--warning,#ffb300)">${escHtml(folderName)}</strong> will be uploaded here soon.<br><br>Check back regularly — new content is added as it becomes available.</p>
+        <div class="pdf-path">${escHtml(path)}</div>
+        <div style="margin-top:24px">
+          <button class="sub-tab-btn active" style="padding:10px 24px;font-size:13px;" onclick="showFolders()">← Back to Folders</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---- LAUNCH CHAT ---- */
+  function launchExamChat() {
+    if (!currentExam) return;
+    sessionStorage.setItem('chatRoom', JSON.stringify({
+      id: currentExam.chatId,
+      name: currentExam.fullName + ' — Discussion',
+      icon: currentExam.icon
+    }));
+    location.href = 'chatroom.html';
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+</script>
+</body>
+</html>
